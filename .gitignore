@@ -11,3 +11,4 @@ playwright-report/
 generated_images/
 .codex/
 .DS_Store
+public/sw.js
