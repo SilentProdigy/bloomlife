@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./modules.css";
 export const metadata: Metadata = {
-  title: "BloomLife • Daily wellness",
+  title: "BloomLife • My 6 F’s",
   description:
-    "Grow a garden with everyday habits, plan your meals and celebrate small wins.",
+    "Track Fitness and Health, Faculty of Learning, Faith, Finances, Family and Future.",
   manifest: "/manifest.webmanifest",
   icons: { apple: "/apple.png", icon: "/192.png" },
   appleWebApp: { capable: true, title: "BloomLife", statusBarStyle: "default" },

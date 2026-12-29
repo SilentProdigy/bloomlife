@@ -1,3 +1,4 @@
+import { type Journal, sampleJournal } from "./areas.ts";
 export const quests = [
   {
     title: "Drink water",
@@ -74,6 +75,7 @@ export type Care = {
   note: string;
 };
 export type Life = {
+  journal?: Journal;
   name: string;
   avatar: number;
   goals: number[];
@@ -130,6 +132,7 @@ export function createLife(today: string, demo = false): Life {
     demo,
   };
   if (demo) {
+    life.journal = sampleJournal(today, shift(today, 1), shift(today, 90));
     [3, 4, 6, 3, 5, 4, 2].forEach((n, i) => {
       let day = emptyDay(goals);
       day.values =

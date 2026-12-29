@@ -1,4 +1,16 @@
 "use client";
+import { modules, complete } from "./areas";
+import { Overview, Review } from "./overview";
+import { JournalPage } from "./journal";
+import {
+  BookOpen,
+  Cross,
+  Wallet,
+  Flag,
+  Activity,
+  Heart,
+  ChevronLeft,
+} from "lucide-react";
 import { Petals } from "./petals";
 import { Push } from "./push";
 import { useEffect, useState, useRef } from "react";
@@ -54,7 +66,7 @@ import { db, useLife } from "./cloud";
 import { Care, Family, Meals } from "./extras";
 import { Item, Sheet, Feel, Week, Face } from "./ui";
 const pages = [
-  "Today",
+  modules[0].name,
   "My garden",
   "Meal planner",
   "Insights",
@@ -62,9 +74,11 @@ const pages = [
   "Rewards",
   "Health care",
   "Settings",
+  "Home",
+  ...modules.slice(1).map((m) => m.name),
 ];
 const icons = [
-  House,
+  Activity,
   Sprout,
   Utensils,
   ChartNoAxesColumn,
@@ -72,13 +86,39 @@ const icons = [
   Gift,
   HeartPulse,
   Settings,
+  House,
+  BookOpen,
+  Cross,
+  Wallet,
+  Heart,
+  Flag,
 ];
+const routes = [
+  "fitness",
+  "garden",
+  "meals",
+  "insights",
+  "circle",
+  "rewards",
+  "care",
+  "settings",
+  "home",
+  "learning",
+  "faith",
+  "finances",
+  "family",
+  "future",
+];
+function fromHash() {
+  const i = routes.indexOf(location.hash.slice(1));
+  return i < 0 ? 8 : i;
+}
 type Prompt = Event & { prompt: () => Promise<void> };
 export default function App() {
   const { life, change, sync, conflict, status, account, uid } = useLife();
   const [now, time] = useState(0);
   const [today, date] = useState(""),
-    [page, jump] = useState(0),
+    [page, jump] = useState(8),
     [modal, show] = useState(""),
     [drawer, menu] = useState(false),
     [toast, tell] = useState(""),
@@ -100,6 +140,8 @@ export default function App() {
   }
   function go(i: number) {
     if (i === 3) pick("");
+    if (location.hash !== "#" + routes[i])
+      window.history.pushState(null, "", "#" + routes[i]);
     jump(i);
     menu(false);
     show("");
@@ -111,6 +153,14 @@ export default function App() {
       time(new Date().getHours());
     };
     tick();
+    const route = () => {
+      jump(fromHash());
+      show("");
+      menu(false);
+      window.scrollTo(0, 0);
+    };
+    route();
+    window.addEventListener("hashchange", route);
     const t = setInterval(tick, 15000);
     document.addEventListener("visibilitychange", tick);
     const available = (e: Event) => {
@@ -130,6 +180,7 @@ export default function App() {
         .catch(() => say("Offline setup unavailable"));
     return () => {
       clearInterval(t);
+      window.removeEventListener("hashchange", route);
       document.removeEventListener("visibilitychange", tick);
       window.removeEventListener("beforeinstallprompt", available);
       window.removeEventListener("appinstalled", done);
@@ -140,8 +191,8 @@ export default function App() {
     input("");
     message("");
     pick("");
-    jump(0);
-  }, [uid, today]);
+    jump(fromHash());
+  }, [uid]);
   async function getApp() {
     if (install) {
       await install.prompt();
@@ -173,6 +224,15 @@ export default function App() {
     rank = levels[Math.min(level, 5)],
     days = streak(l, today),
     challenge = challengeStats(l, today);
+  const area = modules.find((m) => m.page === page)?.key;
+  const upcoming = (l.journal?.entries ?? [])
+    .filter(
+      (e) =>
+        ((e.kind === "family" && !e.completed) ||
+          (e.kind === "future" && !complete(e))) &&
+        e.date <= shift(today, 7),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
   const q = quests[index],
     due = l.care.filter((c) => !c.done && c.date <= shift(today, 7)),
     hour = now,
@@ -386,7 +446,7 @@ export default function App() {
               show("Start fresh");
             }}
           >
-            {l.demo ? "Start fresh" : "Reset wellness data"}
+            {l.demo ? "Start fresh" : "Reset all six modules"}
           </button>
         </section>
       </div>
@@ -490,7 +550,13 @@ export default function App() {
               <X />
             </button>
           </div>
-          <nav>{[0, 1, 2, 3, 4, 5, 6].map(nav)}</nav>
+          <nav>
+            {nav(8)}
+            <div className="nav-label">My 6 F’s</div>
+            {modules.map((m) => nav(m.page))}
+            <div className="nav-break" />
+            {[1, 3, 5].map(nav)}
+          </nav>
           <div className="sideEnd">
             <button
               className="guide"
@@ -527,10 +593,10 @@ export default function App() {
                 {fmt(today, { weekday: "long", month: "long", day: "numeric" })}
               </div>
               <h1>
-                {page === 0
+                {page === 8
                   ? "Good " + greeting + ", " + l.name.split(" ")[0] + "!"
                   : pages[page]}
-                {page === 0 && (
+                {page === 8 && (
                   <Sun className="sun" fill="#ffc753" color="#f8ac35" />
                 )}
               </h1>
@@ -559,7 +625,7 @@ export default function App() {
                 onClick={() => show("Reminders")}
               >
                 <Bell size={21} />
-                {!!due.length && <i />}
+                {!!(due.length + upcoming.length) && <i />}
               </button>
               <button
                 aria-label="Profile"
@@ -573,10 +639,50 @@ export default function App() {
           </header>
           <motion.div
             className="flow content"
-            key={page}
+            key={uid + ":" + page}
             initial={{ opacity: 0.6, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
           >
+            {page === 8 && <Overview {...props} go={go} />}
+            {page !== 8 && (
+              <div className="subnav">
+                <button
+                  className="link"
+                  onClick={() =>
+                    go([2, 6].includes(page) ? 0 : page === 4 ? 12 : 8)
+                  }
+                >
+                  <ChevronLeft size={17} />
+                  {[2, 6].includes(page)
+                    ? "Fitness and Health"
+                    : page === 4
+                      ? "Family"
+                      : "All modules"}
+                </button>
+                {[0, 2, 6].includes(page) && (
+                  <div className="tabs">
+                    {[0, 2, 6].map((i) => (
+                      <button
+                        key={i}
+                        aria-pressed={i === page}
+                        onClick={() => go(i)}
+                      >
+                        {i === 0 ? "Daily quests" : pages[i]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {area && area !== "fitness" && (
+              <JournalPage area={area} {...props} go={go} />
+            )}
+            {page === 3 && (
+              <>
+                <Review {...props} go={go} />
+                <h2>Fitness and Health</h2>
+              </>
+            )}
             {(page === 0 || page === 1) && hero}
             {page === 0 && (
               <div className="columns">
@@ -822,7 +928,7 @@ export default function App() {
             )}
             {page === 6 && <Care {...props} />}
             {page === 7 && settings}
-            {page === 0 && l.demo && (
+            {(page === 0 || page === 8) && l.demo && (
               <div className="demo">
                 Exploring a sample profile{" "}
                 <button
@@ -844,7 +950,7 @@ export default function App() {
           </motion.div>
         </main>
         <nav className="bottom">
-          {[0, 1, 2, 3].map(nav)}
+          {[8, 1, 3, 5].map(nav)}
           <button onClick={() => menu(true)}>
             <Menu size={21} />
             More
@@ -1005,6 +1111,21 @@ export default function App() {
             )}
             {modal === "Reminders" && (
               <>
+                {upcoming.length > 0 && (
+                  <>
+                    <h3>Family plans and goals</h3>
+                    {upcoming.map((e) => (
+                      <button
+                        key={e.id}
+                        className="link"
+                        onClick={() => go(e.kind === "family" ? 12 : 13)}
+                      >
+                        {e.title} · {fmt(e.date)}
+                        {e.date < today ? " · Past due" : ""}
+                      </button>
+                    ))}
+                  </>
+                )}
                 <h3>Care visits in the next week</h3>
                 {due.length ? (
                   due.map((c) => (
@@ -1032,7 +1153,8 @@ export default function App() {
               <>
                 <p>
                   This replaces your {l.demo ? "sample" : "current"} logs,
-                  plants, rewards, and reminders with an empty profile.
+                  plants, rewards, reminders and entries across all six modules
+                  with an empty profile.
                 </p>
                 <label>
                   Your name
@@ -1051,7 +1173,7 @@ export default function App() {
                       name: draft.trim(),
                       avatar: l.avatar,
                     });
-                    go(0);
+                    go(8);
                   }}
                 >
                   Replace and start fresh

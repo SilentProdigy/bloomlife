@@ -1,6 +1,25 @@
-# BloomLife
+# BloomLife · My 6 F’s
 
-A mobile-first wellness garden built with Next.js App Router, React, TypeScript, Tailwind CSS, Framer Motion, Lottie and Supabase. BloomLife is a general wellness journal. It does not diagnose conditions or recommend treatment.
+A mobile-first personal organizer for the six F’s built with Next.js App Router, React, TypeScript, Tailwind CSS, Framer Motion, Lottie and Supabase. BloomLife is a general wellness journal. It does not diagnose conditions or recommend treatment.
+
+## Six modules
+
+Home opens a six-area overview. Select a card to open a module. Browser back, forward and reload preserve module navigation. The following routes work within an installed PWA too.
+
+| Module | Route | Use |
+| --- | --- | --- |
+| Fitness and Health | `/#fitness` | Wellness quests, mood journal, meal planning, care reminders and movement |
+| Faculty of Learning | `/#learning` | Track study sessions, minutes, notes and a personal weekly target |
+| Faith | `/#faith` | Record prayers, devotions, Bible studies, sermon notes, gratitude and answered prayers |
+| Finances | `/#finances` | Manual monthly PHP ledger with income, expenses, giving, and a spending budget |
+| Family | `/#family` | Plan activities, record memories, mark completed plans and open Family circle |
+| Future | `/#future` | Set goals, dates and editable milestone checklists |
+
+**Weekly review** under Insights shows days of activity Monday through Sunday. Family plans count when completed. Creating a future goal or completing a milestone counts toward Future. The overview counts distinct areas. Multiple entries in one area on the same day display a single check. This is a reflection tool. Garden rewards, streaks, challenges, the companion and shared circle totals still use wellness quests only.
+
+**Upgrading from the wellness version.** No database changes are needed. Existing local and synced profiles retain their data and use an optional journal field for new records. Demo samples are added only for new demo profiles. Close all old tabs and reopen the installed app with an internet connection to allow the updated worker to take control. Export a backup before switching devices. Keep exports private as they contain all six modules. Reset clears all six areas.
+
+**Privacy.** Personal notes, finances and family plans use the existing local or signed-in profile. The Family circle shares only name, week and wellness total. No church-wide access is provided. Entries are visible to people with access to the browser profile. Avoid sensitive details, bank credentials and account numbers. A recorded gift is a journal entry and does not send money.
 
 ## Run locally
 
@@ -34,7 +53,7 @@ Use a dedicated project. Run [supabase/setup.sql](supabase/setup.sql) once in th
 
 Copy `.env.example` to `.env.local` for development. Add the same values to your Vercel environment. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Keep privileged keys server-side.
 
-Use **Settings → Email sign-in link**. Open the link in the same browser used to request it. The cloud profile is separate from the demo and guest logs. Offline changes on a signed-in device queue locally. A revision mismatch prompts a choice between the cloud copy and device copy in Settings. The profile is one JSON document. Avoid editing it in multiple tabs. Sign out on shared devices and avoid storing sensitive medical information. Resetting a profile clears its wellness records. Leave any family circle and disable push separately.
+Use **Settings → Email sign-in link**. Open the link in the same browser used to request it. The cloud profile is separate from the demo and guest logs. Offline changes on a signed-in device queue locally. A revision mismatch prompts a choice between the cloud copy and device copy in Settings. The profile is one JSON document. Avoid editing it in multiple tabs. Sign out on shared devices and avoid storing sensitive medical information. Resetting a profile clears its six-module records. Leave any family circle and disable push separately.
 
 In **Family circle**, create a group and privately share the invite code with another signed-in user. Anyone with the invitation can join. The group shares only display names, week dates and quest totals. Open or refresh the circle to update the group. Weeks start on Monday. Test with two different accounts before inviting users.
 
